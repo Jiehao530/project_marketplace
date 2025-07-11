@@ -1,18 +1,20 @@
 import os
 import sys
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__) + "/../"))
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, status, Depends
 from models.user_model import UserInput, UserFinal
-from helpers.users_helper import search_users
+from helpers.users_helper import search_users, get_token
 from services.database import user_collection
 from datetime import datetime
 from passlib.context import CryptContext
 from bson import ObjectId
 from schemes.user_scheme import user_scheme_visual
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 
 
 router = APIRouter()
 crypt = CryptContext(schemes=["bcrypt"])
+oauth2 = OAuth2PasswordBearer(tokenUrl="/login")
 
 @router.post("/signup", status_code=status.HTTP_201_CREATED)
 async def signup_user(data: UserInput):
@@ -31,3 +33,14 @@ async def signup_user(data: UserInput):
 
     search = search_users("_id", ObjectId(id))
     return UserFinal(**user_scheme_visual(search))
+
+@router.post("/login", status_code=status.HTTP_200_OK)
+async def login_user(username_and_password: OAuth2PasswordRequestForm = Depends()):
+    search = await search_users("username", username_and_password.username)
+    if not search:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The username doesn't exist")
+    if not crypt.verify(username_and_password.password, search.password):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="The password is incorrect")
+    
+    token = get_token(search)
+    return {"token": token, "token_type": "Bearer"}

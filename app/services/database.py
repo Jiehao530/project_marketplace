@@ -8,3 +8,4 @@ MONGO_CONNECTION = os.getenv("MONGO_URI")
 
 client = AsyncIOMotorClient(MONGO_CONNECTION)["database"]
 user_collection = client["users"]
+token_collection = client["tokens"]
