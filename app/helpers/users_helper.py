@@ -35,3 +35,8 @@ async def get_token(data_user: UserFinal):
     })
 
     return token
+
+async def existing_token(user_data: UserFinal):
+    search_token = await token_collection.find_one_and_delete({"user_id": user_data.id})
+    if not search_token:
+        pass

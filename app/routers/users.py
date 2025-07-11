@@ -3,7 +3,7 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__) + "/../"))
 from fastapi import APIRouter, HTTPException, status, Depends
 from models.user_model import UserInput, UserFinal
-from helpers.users_helper import search_users, get_token
+from helpers.users_helper import search_users, get_token, existing_token
 from services.database import user_collection
 from datetime import datetime
 from passlib.context import CryptContext
@@ -41,6 +41,8 @@ async def login_user(username_and_password: OAuth2PasswordRequestForm = Depends(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The username doesn't exist")
     if not crypt.verify(username_and_password.password, search.password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="The password is incorrect")
+
+    await existing_token(search)
     
     token = await get_token(search)
     return {"token": token, "token_type": "Bearer"}
