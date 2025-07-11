@@ -42,5 +42,5 @@ async def login_user(username_and_password: OAuth2PasswordRequestForm = Depends(
     if not crypt.verify(username_and_password.password, search.password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="The password is incorrect")
     
-    token = get_token(search)
+    token = await get_token(search)
     return {"token": token, "token_type": "Bearer"}

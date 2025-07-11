@@ -27,7 +27,7 @@ async def get_token(data_user: UserFinal):
 
     token = jwt.encode(data_token, SECRET, algorithm=ALGORITHM)
 
-    token_collection.insert_one({
+    await token_collection.insert_one({
         "user_id": ObjectId(data_user.id),
         "username": data_user.username,
         "token": token,
