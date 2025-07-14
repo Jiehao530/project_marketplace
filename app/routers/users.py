@@ -44,10 +44,10 @@ async def login_user(username_and_password: OAuth2PasswordRequestForm = Depends(
 
     await existing_token(search)
     try:
-        update_last_login = user_collection.update_one({"_id", ObjectId(search.id)}, {"$set": {"last_login": datetime.utcnow()}})
+        await user_collection.update_one({"_id", ObjectId(search.id)}, {"$set": {"last_login": datetime.utcnow()}})
     except Exception:
         pass
-
+    
     token = await get_token(search)
     return {"token": token, "token_type": "Bearer"}
 
@@ -57,3 +57,26 @@ async def get_user(username: str, user: UserFinal = Depends(verify_token)):
     await comparation_id(search.id, user.id)
 
     return user_scheme_visual(dict(user))
+
+@router.patch("/user/{username}", status_code=status.HTTP_202_ACCEPTED)
+async def update_user(username: str, new_user: UserInput, user: UserFinal = Depends(verify_token)):
+    search = await existing_user(username)
+    await comparation_id(search.id, user.id)
+
+    new_email = await user_collection.find_one({"email": new_user.email, "_id": {"$ne": ObjectId(user.id)}})
+    if new_email is not None:
+        raise HTTPException(status_code=status.HTTP_302_FOUND, detail="This username has been used")
+    new_username = await user_collection.find_one({"username": new_user.username, "_id": {"$ne": ObjectId(user.id)}})
+    if new_username is not None:
+        raise HTTPException(status_code=status.HTTP_302_FOUND, detail="This username has been used")
+    
+    new_user_dict = dict(new_user)
+    if "password" in new_user_dict:
+       new_user_dict["password"] = crypt.hash(new_user.password) 
+    
+    update = await user_collection.update_one({"_id": ObjectId(user.id)}, {"$set": new_user_dict})
+    if update.modified_count == 0:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="The user couldn't be updated")
+    
+    search_update_user = await search_users("_id", ObjectId(user.id))
+    return user_scheme_visual(dict(search_update_user))
