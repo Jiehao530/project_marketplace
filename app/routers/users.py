@@ -80,3 +80,14 @@ async def update_user(username: str, new_user: UserInput, user: UserFinal = Depe
     
     search_update_user = await search_users("_id", ObjectId(user.id))
     return user_scheme_visual(dict(search_update_user))
+
+@router.delete("/user/{username}", status_code=status.HTTP_200_OK)
+async def delete_user(username: str, user: UserFinal = Depends(verify_token)):
+    search = await existing_user(username)
+    await comparation_id(search.id, user.id)
+
+    delete = await user_collection.delete_one({"_id": ObjectId(user.id)})
+    if delete.deleted_count == 0:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="The user couldn't be deleted")
+    return {"detail": f"User {username} has been successfully deleted"}
+                  
