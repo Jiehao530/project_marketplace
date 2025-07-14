@@ -7,5 +7,6 @@ class UserInput(BaseModel):
     email: EmailStr
 
 class UserFinal(UserInput):
+    id: str
     created_date: datetime
     last_login: datetime

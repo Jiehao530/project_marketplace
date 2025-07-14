@@ -3,7 +3,7 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__) + "/../"))
 from fastapi import APIRouter, HTTPException, status, Depends
 from models.user_model import UserInput, UserFinal
-from helpers.users_helper import search_users, get_token, existing_token
+from helpers.users_helper import search_users, get_token, existing_token, verify_token, existing_user, comparation_id
 from services.database import user_collection
 from datetime import datetime
 from passlib.context import CryptContext
@@ -31,7 +31,7 @@ async def signup_user(data: UserInput):
     new_user = await user_collection.insert_one(data_dict)
     id = new_user.inserted_id
 
-    search = search_users("_id", ObjectId(id))
+    search = await search_users("_id", ObjectId(id))
     return UserFinal(**user_scheme_visual(search))
 
 @router.post("/login", status_code=status.HTTP_200_OK)
@@ -43,6 +43,17 @@ async def login_user(username_and_password: OAuth2PasswordRequestForm = Depends(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="The password is incorrect")
 
     await existing_token(search)
-    
+    try:
+        update_last_login = user_collection.update_one({"_id", ObjectId(search.id)}, {"$set": {"last_login": datetime.utcnow()}})
+    except Exception:
+        pass
+
     token = await get_token(search)
     return {"token": token, "token_type": "Bearer"}
+
+@router.get("/user/{username}", status_code=status.HTTP_202_ACCEPTED)
+async def get_user(username: str, user: UserFinal = Depends(verify_token)):
+    search = await existing_user(username)
+    await comparation_id(search.id, user.id)
+
+    return user_scheme_visual(dict(user))
