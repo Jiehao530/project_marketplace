@@ -5,10 +5,10 @@ from fastapi import APIRouter, HTTPException, status, Depends
 from helpers.profiles_helper import existing_profile
 from helpers.users_helper import verify_token, existing_user, comparation_id
 from models.user_model import UserFinal
-from services.database import profile_collection
+from services.database import profile_collection, notification_collection
 from bson import ObjectId
 from helpers.notifications_helper import follower_notification
-
+from schemes.notification_scheme import notifications_scheme
 
 router = APIRouter()
 
@@ -36,3 +36,14 @@ async def follow_user(username: str, follow_profile: str, user: UserFinal = Depe
     await follower_notification(follow_profile, user_follow.id, username)
 
     return {"detail": f"You are already following {follow_profile}"}
+
+@router.get("profile/{username}/notifications", status_code=status.HTTP_202_ACCEPTED)
+async def get_notifications(username: str, user: UserFinal = Depends(verify_token)):
+    user_link = await existing_user(username)
+    await comparation_id(user_link.id, user.id)
+
+    notifications_list = await notification_collection.find({"user_id": ObjectId(user.id)}).to_list
+    if not notifications_list:
+        return {"message": "You don't have any notifications"}
+    
+    return notifications_scheme(notifications_list)
