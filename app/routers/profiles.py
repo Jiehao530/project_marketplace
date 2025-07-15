@@ -7,6 +7,7 @@ from helpers.users_helper import verify_token, existing_user, comparation_id
 from models.user_model import UserFinal
 from services.database import profile_collection
 from bson import ObjectId
+from helpers.notifications_helper import follower_notification
 
 
 router = APIRouter()
@@ -32,4 +33,6 @@ async def follow_user(username: str, follow_profile: str, user: UserFinal = Depe
     if follower.modified_count == 0:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This user couldn't be followed")
     
+    await follower_notification(follow_profile, user_follow.id, username)
+
     return {"detail": f"You are already following {follow_profile}"}
