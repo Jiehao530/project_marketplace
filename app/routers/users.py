@@ -10,6 +10,7 @@ from passlib.context import CryptContext
 from bson import ObjectId
 from schemes.user_scheme import user_scheme_visual
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from helpers.profiles_helper import insert_profile
 
 
 router = APIRouter()
@@ -30,6 +31,11 @@ async def signup_user(data: UserInput):
 
     new_user = await user_collection.insert_one(data_dict)
     id = new_user.inserted_id
+
+    try:
+        insert_profile(data.username, id)
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Error creating user profile")
 
     search = await search_users("_id", ObjectId(id))
     return UserFinal(**user_scheme_visual(search))
