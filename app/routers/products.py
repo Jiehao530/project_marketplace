@@ -29,4 +29,9 @@ async def upload_product(data: ProductInput, user: UserFinal = Depends(verify_to
     search = await search_products("_id", ObjectId(id))
     return ProductFinal(**product_scheme(search))
 
-    
+@router.get("/product/{name}", status_code=status.HTTP_202_ACCEPTED)
+async def get_product(name: str):
+    search = await search_products("name", name)
+    if search is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The product was not found")
+    return search
