@@ -7,6 +7,8 @@ from models.user_model import UserFinal
 from bson import ObjectId
 from fastapi import HTTPException, status
 from datetime import datetime
+from models.my_shopping_cart_model import ProductCart
+from schemes.my_shopping_cart_scheme import my_shopping_cart_scheme
 
 async def add_to_cart(user: UserFinal, product: ProductFinal, quantity: int):
     data_product = {
@@ -21,3 +23,10 @@ async def add_to_cart(user: UserFinal, product: ProductFinal, quantity: int):
     product_added = await my_shopping_cart_collection.insert_one(data_product)
     if product_added is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Error adding the product to the shopping cart")
+
+async def search_products_cart(field: str, value):
+    search = await my_shopping_cart_collection.find_one({field: value})
+    if search:
+        return ProductCart(**my_shopping_cart_scheme(search))
+    else: 
+        return None
