@@ -1,4 +1,4 @@
-def my_credit_card_scheme(data) -> dict:
+def my_debit_card_scheme(data) -> dict:
     return {
         "id": str(data["_id"]),
         "holder": data["holder"],

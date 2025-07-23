@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 from datetime import datetime
 
-class CreditCard(BaseModel):
+class DebitCard(BaseModel):
     id: str
     holder: str
     holder_id: str
