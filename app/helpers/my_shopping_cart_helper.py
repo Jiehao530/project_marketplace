@@ -16,6 +16,7 @@ async def add_to_cart(user: UserFinal, product: ProductFinal, quantity: int):
         "user_id": ObjectId(user.id),
         "product_name": product.name,
         "product_id": ObjectId(product.id),
+        "product_price": product.price,
         "quantity": quantity,
         "product_added_to_cart": datetime.utcnow()
     }

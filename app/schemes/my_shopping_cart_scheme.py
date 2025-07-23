@@ -5,6 +5,7 @@ def my_shopping_cart_scheme(data) -> dict:
         "user_id": str(data["user_id"]),
         "product_name": data["product_name"],
         "product_id": str(data["product_id"]),
+        "product_price": data["product_price"],
         "quantity": data["quantity"],
         "product_added_to_cart": data["product_added_to_cart"]
     }
