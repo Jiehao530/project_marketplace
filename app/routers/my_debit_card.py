@@ -8,7 +8,7 @@ from helpers.my_debit_card_helper import generate_serial_number, generate_pin, s
 from bson import ObjectId
 from datetime import datetime
 from services.database import my_debit_card_collection
-from schemes.my_debit_card_scheme import my_debit_card_scheme
+from schemes.my_debit_card_scheme import my_debit_card_scheme, my_debit_card_scheme_visual
 from models.my_debit_card import DebitCard
 
 router = APIRouter()
@@ -48,7 +48,8 @@ async def get_my_debit_card(username: str, user: UserFinal = Depends(verify_toke
     search_user = await existing_user(username)
     await comparation_id(search_user.id, user.id)
 
-    await existing_debit_card(user.id)
+    debit_card = await existing_debit_card(user.id)
+    return my_debit_card_scheme_visual(dict(debit_card))
 
 @router.patch("/user/{username}/my-debit-card", status_code=status.HTTP_202_ACCEPTED)
 async def add_funds_to_my_debit_card(username: str, funds: float = Form(...), user: UserFinal = Depends(verify_token)):
