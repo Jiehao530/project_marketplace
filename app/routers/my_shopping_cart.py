@@ -1,12 +1,12 @@
 import os
 import sys
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__) + "/../"))
-from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi import APIRouter, HTTPException, status, Depends, Form
 from helpers.users_helper import verify_token, existing_user, comparation_id
 from models.user_model import UserFinal
 from services.database import my_shopping_cart_collection
 from schemes.my_shopping_cart_scheme import my_shopping_cart_schemes
-from helpers.my_shopping_cart_helper import search_products_cart
+from helpers.my_shopping_cart_helper import search_products_cart, get_total_price_of_products
 from bson import ObjectId
 
 router = APIRouter()
@@ -35,3 +35,10 @@ async def delete_product_from_shopping_cart(username: str, delete_product: str, 
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="The product could not be removed from your shopping cart")
     
     return {"detail": f"The product {delete_product} has been successfully removed from your shopping cart"}
+
+@router.post("/user/{username}/my-shopping-cart/total-price", status_code=status.HTTP_202_ACCEPTED)
+async def get_total_price(username: str, user: UserFinal = Depends(verify_token)):
+    search_user = await existing_user(username)
+    await comparation_id(search_user.id, user.id)
+
+    await get_total_price_of_products(user.id)

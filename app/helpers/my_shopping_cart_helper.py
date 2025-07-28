@@ -8,7 +8,7 @@ from bson import ObjectId
 from fastapi import HTTPException, status
 from datetime import datetime
 from models.my_shopping_cart_model import ProductCart
-from schemes.my_shopping_cart_scheme import my_shopping_cart_scheme
+from schemes.my_shopping_cart_scheme import my_shopping_cart_scheme, my_shopping_cart_schemes
 
 async def add_to_cart(user: UserFinal, product: ProductFinal, quantity: int):
     data_product = {
@@ -31,3 +31,12 @@ async def search_products_cart(field: str, value):
         return ProductCart(**my_shopping_cart_scheme(search))
     else: 
         return None
+
+async def get_total_price_of_products(user_id):
+    total_price = 0
+    products_list = await my_shopping_cart_collection.find({"user_id": ObjectId(user_id)}).to_list
+
+    for product in products_list:
+        total_price += product["price"]
+
+    return total_price
