@@ -7,8 +7,10 @@ from models.user_model import UserFinal
 from jose import jwt, JWTError
 from datetime import datetime, timedelta
 from bson import ObjectId
-from routers.users import oauth2
 from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+
+oauth2 = OAuth2PasswordBearer(tokenUrl="/login")
 
 ACCESS_TOKEN_DURATION = timedelta(hours=10)
 SECRET = "e3f1a8b7c9d6e4f2a1b0c3d5e7f8a9b6c4d2e0f1a3b5c7d9e6f4a2b0c1d3e5f7"
@@ -39,7 +41,7 @@ async def get_token(data_user: UserFinal):
     return token
 
 async def existing_token(user_data: UserFinal):
-    search_token = await token_collection.find_one_and_delete({"user_id": user_data.id})
+    search_token = await token_collection.find_one_and_delete({"user_id": ObjectId(user_data.id)})
     if not search_token:
         pass
 

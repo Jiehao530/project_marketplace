@@ -37,7 +37,7 @@ async def add_debit_card(username: str, user: UserFinal = Depends(verify_token))
     debit_card = await my_debit_card_collection.insert_one(data_debit_card)
     id = debit_card.inserted_id
 
-    my_debit_card = await my_debit_card_collection.find_one({"_id", ObjectId(id), "holder_id", ObjectId(user.id)})
+    my_debit_card = await my_debit_card_collection.find_one({"_id": ObjectId(id), "holder_id": ObjectId(user.id)})
     if my_debit_card is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The debit card has not been found")
     

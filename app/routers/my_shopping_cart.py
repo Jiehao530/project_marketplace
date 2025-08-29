@@ -17,7 +17,7 @@ async def get_my_shopping_cart(username: str, user: UserFinal = Depends(verify_t
     search_user = await existing_user(username)
     await comparation_id(search_user.id, user.id)
 
-    products_list = await my_shopping_cart_collection.find({"user_id": user.id}).to_list
+    products_list = await my_shopping_cart_collection.find({"user_id": ObjectId(user.id)}).to_list()
     if not products_list:
         return {"detail": "Your shopping cart is empty"}
     return my_shopping_cart_schemes(products_list)
@@ -31,7 +31,7 @@ async def delete_product_from_shopping_cart(username: str, delete_product: str, 
     if search is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The product was not found in your shopping cart")
     
-    delete = await my_shopping_cart_collection.delete_one({"user_id": user.id, "_id": ObjectId(search.id)})
+    delete = await my_shopping_cart_collection.delete_one({"user_id": ObjectId(user.id), "_id": ObjectId(search.id)})
     if delete.deleted_count == 0:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="The product could not be removed from your shopping cart")
     
@@ -42,7 +42,8 @@ async def get_total_price(username: str, user: UserFinal = Depends(verify_token)
     search_user = await existing_user(username)
     await comparation_id(search_user.id, user.id)
 
-    await get_total_price_of_products(user.id)
+    total = await get_total_price_of_products(user.id)
+    return {"total price": total}
 
 @router.post("/user/{username}/my-shopping-cart/buy", status_code=status.HTTP_202_ACCEPTED)
 async def buy_products(username: str, serial_number_debit_card: int = Form(...), pin_debit_card: int = Form(...), user: UserFinal = Depends(verify_token)):
@@ -62,13 +63,13 @@ async def buy_products(username: str, serial_number_debit_card: int = Form(...),
     total_price_shopping_cart = 0
     product_not_purchased = []
 
-    products_list = await my_shopping_cart_collection.find({"user_id": ObjectId(user.id)}).to_list
+    products_list = await my_shopping_cart_collection.find({"user_id": ObjectId(user.id)}).to_list()
     while True:
         for product in products_list:
             product_name = product["product_name"]
             product_id = product["product_id"]
             quantity = product["quantity"]
-            price = product["price"]
+            price = product["product_price"]
 
             product = await product_collection.find_one({"_id": ObjectId(product_id), "name": product_name})
             
@@ -104,4 +105,4 @@ async def buy_products(username: str, serial_number_debit_card: int = Form(...),
         update_debit_card = await my_debit_card_collection.update_one({"_id": ObjectId(search_debit_card.id), "holder_id": ObjectId(user.id)}, {"$set": {"balance": balance_update}})
         if update_debit_card.modified_count == 0:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Error when purchasing the products")
-        return{"detail": "All products in the shopping cart have been purchased successfully"}
+        return {"detail": "All products in the shopping cart have been purchased successfully"}

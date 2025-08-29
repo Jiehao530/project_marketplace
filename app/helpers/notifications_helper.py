@@ -1,6 +1,6 @@
 import os
 import sys
-sys.path.insert(os.path.abspath(os.path.dirname(__file__) + "/../"))
+sys.path.insert(0, os.path.abspath(os.path.dirname(__file__) + "/../"))
 from services.database import notification_collection
 from bson import ObjectId
 from datetime import datetime
@@ -10,7 +10,7 @@ async def follower_notification(username: str, user_id, follower_user: str):
     data_notification = {
         "user_id": ObjectId(user_id),
         "username": username,
-        "menssage": f"{follower_user} has followed you",
+        "message": f"{follower_user} has followed you",
         "notification_date": datetime.utcnow()
     }
     notification = await notification_collection.insert_one(data_notification)

@@ -9,13 +9,12 @@ from datetime import datetime
 from passlib.context import CryptContext
 from bson import ObjectId
 from schemes.user_scheme import user_scheme_visual
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from fastapi.security import OAuth2PasswordRequestForm
 from helpers.profiles_helper import insert_profile
 
 
 router = APIRouter()
 crypt = CryptContext(schemes=["bcrypt"])
-oauth2 = OAuth2PasswordBearer(tokenUrl="/login")
 
 @router.post("/signup", status_code=status.HTTP_201_CREATED)
 async def signup_user(data: UserInput):
@@ -33,12 +32,12 @@ async def signup_user(data: UserInput):
     id = new_user.inserted_id
 
     try:
-        insert_profile(data.username, id)
+        await insert_profile(data.username, id)
     except Exception:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Error creating user profile")
 
     search = await search_users("_id", ObjectId(id))
-    return UserFinal(**user_scheme_visual(search))
+    return UserFinal(**user_scheme_visual(dict(search)))
 
 @router.post("/login", status_code=status.HTTP_200_OK)
 async def login_user(username_and_password: OAuth2PasswordRequestForm = Depends()):
@@ -50,9 +49,9 @@ async def login_user(username_and_password: OAuth2PasswordRequestForm = Depends(
 
     await existing_token(search)
     try:
-        await user_collection.update_one({"_id", ObjectId(search.id)}, {"$set": {"last_login": datetime.utcnow()}})
-    except Exception:
-        pass
+        await user_collection.update_one({"_id": ObjectId(search.id)}, {"$set": {"last_login": datetime.utcnow()}})
+    except Exception as eror:
+        print(eror)
     
     token = await get_token(search)
     return {"token": token, "token_type": "Bearer"}

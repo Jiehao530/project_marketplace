@@ -28,7 +28,7 @@ async def upload_product(data: ProductInput, user: UserFinal = Depends(verify_to
     id = new_product.inserted_id
 
     search = await search_products("_id", ObjectId(id))
-    return ProductFinal(**product_scheme(search))
+    return search
 
 @router.get("/product/{name}", status_code=status.HTTP_202_ACCEPTED)
 async def get_product(name: str):

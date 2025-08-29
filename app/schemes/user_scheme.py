@@ -10,7 +10,7 @@ def user_scheme(data) -> dict:
 
 def user_scheme_visual(data) -> dict:
     return {
-        "id": data["id"],
+        "id": str(data["id"]),
         "username": data["username"],
         "password": "********",
         "email": data["email"],

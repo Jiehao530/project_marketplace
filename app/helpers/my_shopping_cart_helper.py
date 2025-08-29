@@ -1,6 +1,6 @@
 import os
 import sys
-sys.path.insert(os.path.abspath(os.path.dirname(__file__) + "/../"))
+sys.path.insert(0, os.path.abspath(os.path.dirname(__file__) + "/../"))
 from services.database import my_shopping_cart_collection
 from models.product_model import ProductFinal
 from models.user_model import UserFinal
@@ -34,9 +34,10 @@ async def search_products_cart(field: str, value):
 
 async def get_total_price_of_products(user_id):
     total_price = 0
-    products_list = await my_shopping_cart_collection.find({"user_id": ObjectId(user_id)}).to_list
+    products_list = await my_shopping_cart_collection.find({"user_id": ObjectId(user_id)}).to_list()
 
     for product in products_list:
-        total_price += product["price"]
+        price = product["product_price"] * product["quantity"]
+        total_price += price
 
     return total_price

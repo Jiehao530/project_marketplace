@@ -1,6 +1,6 @@
 import os
 import sys
-sys.path.insert(os.path.abspath(os.path.dirname(__file__) + "/../"))
+sys.path.insert(0, os.path.abspath(os.path.dirname(__file__) + "/../"))
 from services.database import product_collection
 from schemes.product_scheme import product_scheme
 from models.product_model import ProductFinal

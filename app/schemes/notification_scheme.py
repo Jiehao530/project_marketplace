@@ -3,7 +3,7 @@ def notification_scheme(data) -> dict:
         "id": str(data["_id"]),
         "user_id": str(data["user_id"]),
         "username": data["username"],
-        "menssage": data["message"],
+        "message": data["message"],
         "notification_date": data["notification_date"]
     }
 

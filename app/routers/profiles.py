@@ -1,6 +1,6 @@
 import os
 import sys
-sys.path.insert(os.path.abspath(os.path.dirname(__file__) + "/../"))
+sys.path.insert(0, os.path.abspath(os.path.dirname(__file__) + "/../"))
 from fastapi import APIRouter, HTTPException, status, Depends
 from helpers.profiles_helper import existing_profile
 from helpers.users_helper import verify_token, existing_user, comparation_id
@@ -25,7 +25,7 @@ async def follow_user(username: str, follow_profile: str, user: UserFinal = Depe
     await existing_profile(follow_profile)
     user_follow = await existing_user(follow_profile)
 
-    following = await profile_collection.update_one({"user_id": ObjectId(user.id)}, {"$addToSet": {"following ":follow_profile}})
+    following = await profile_collection.update_one({"user_id": ObjectId(user.id)}, {"$addToSet": {"following": follow_profile}})
     if following.modified_count == 0:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This user couldn't be followed")
     
@@ -37,12 +37,12 @@ async def follow_user(username: str, follow_profile: str, user: UserFinal = Depe
 
     return {"detail": f"You are already following {follow_profile}"}
 
-@router.get("profile/{username}/notifications", status_code=status.HTTP_202_ACCEPTED)
+@router.get("/profile/{username}/notifications", status_code=status.HTTP_202_ACCEPTED)
 async def get_notifications(username: str, user: UserFinal = Depends(verify_token)):
     user_link = await existing_user(username)
     await comparation_id(user_link.id, user.id)
-
-    notifications_list = await notification_collection.find({"user_id": ObjectId(user.id)}).to_list
+    
+    notifications_list = await notification_collection.find({"user_id": ObjectId(user.id)}).to_list()
     if not notifications_list:
         return {"message": "You don't have any notifications"}
     

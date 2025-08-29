@@ -1,6 +1,6 @@
 import os
 import sys
-sys.path.insert(os.path.abspath(os.path.dirname(__file__) + "/../"))
+sys.path.insert(0, os.path.abspath(os.path.dirname(__file__) + "/../"))
 from services.database import profile_collection
 from bson import ObjectId
 from models.profile_model import UserProfile

@@ -10,7 +10,7 @@ def my_debit_card_scheme(data) -> dict:
     }
 
 def my_debit_card_scheme_visual(data) -> dict:
-    serial_number = data["serial_number"]
+    serial_number = str(data["serial_number"])
     number = serial_number[-3:]
     serial_number_censor = "*************" + number
     
