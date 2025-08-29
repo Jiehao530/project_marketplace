@@ -99,10 +99,21 @@ async def buy_products(username: str, serial_number_debit_card: int = Form(...),
         update_debit_card = await my_debit_card_collection.update_one({"_id": ObjectId(search_debit_card.id), "holder_id": ObjectId(user.id)}, {"$set": {"balance": balance_update}})
         if update_debit_card.modified_count == 0:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Error when purchasing the products")
+
+        update_shopping_card = await my_shopping_cart_collection.delete_many({"username": username, "user_id": ObjectId(user.id)})
+        if update_shopping_card.deleted_count == 0:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Error deleting products from the shopping cart")
+
         return {"detail": "Some products could not be purchased", "product not purchased": product_not_purchased}
     
     if total_price_shopping_cart == total_price:
         update_debit_card = await my_debit_card_collection.update_one({"_id": ObjectId(search_debit_card.id), "holder_id": ObjectId(user.id)}, {"$set": {"balance": balance_update}})
         if update_debit_card.modified_count == 0:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Error when purchasing the products")
+        
+        update_shopping_card = await my_shopping_cart_collection.delete_many({"username": username, "user_id": ObjectId(user.id)})
+        if update_shopping_card.deleted_count == 0:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Error deleting products from the shopping cart")
+            
+        
         return {"detail": "All products in the shopping cart have been purchased successfully"}
